@@ -1,42 +1,37 @@
-// la funcion principal del main es:
+// Espera a que cargue el DOM
+document.addEventListener('DOMContentLoaded', () => {
 
-//  1. Obtiene los valores del formulario 
-//  2. Valida que los campos tengan información
-//  3. La funcion fetch hace las peticiones al servidor
-//  4. /calcular-promedio es la ruta a donde se estan enviando la petición
-//  5. method: 'POST' → Vamos a enviar datos
-//  6. headers → Estamos enviando JSON
-//  7. body → Aquí van los datos convertidos a texto JSON
+    const btn = document.getElementById('btnCalcular');
 
-document.getElementById('btnCalcular').addEventListener('click', () => {
+    btn.addEventListener('click', () => {
 
-    const nombre = document.getElementById('nombre').value;
-    const unidad1 = document.getElementById('unidad1').value;
-    const unidad2 = document.getElementById('unidad2').value;
-    const unidad3 = document.getElementById('unidad3').value;
+        // Obtener valores
+        const nombre = document.getElementById('nombre').value.trim();
+        const unidad1 = parseFloat(document.getElementById('unidad1').value);
+        const unidad2 = parseFloat(document.getElementById('unidad2').value);
+        const unidad3 = parseFloat(document.getElementById('unidad3').value);
 
-    if (!nombre || !unidad1 || !unidad2 || !unidad3) {
-        alert('Por favor completa todos los campos');
-        return;
-    }
+        // Validación
+        if (!nombre || isNaN(unidad1) || isNaN(unidad2) || isNaN(unidad3)) {
+            alert('Por favor completa todos los campos correctamente');
+            return;
+        }
 
-    fetch('/calcular-promedio', {
-        method: 'POST',
-        headers: { 
-            'Content-Type': 'application/json' 
-        },
-        body: JSON.stringify({
-            nombre,
-            unidad1,
-            unidad2,
-            unidad3
-        })
-    })
-    .then(res => res.json())
-    .then(data => {
-        document.getElementById('promedio').value = data.promedio.toFixed(2);
-        document.getElementById('estatus').value = data.estatus;
-    })
-    .catch(err => console.error('Error:', err));
+        // Calcular promedio (sin servidor)
+        const promedio = (unidad1 + unidad2 + unidad3) / 3;
+
+        // Determinar estatus
+        let estatus = '';
+        if (promedio >= 6) {
+            estatus = 'Aprobado';
+        } else {
+            estatus = 'Reprobado';
+        }
+
+        // Mostrar resultados en los inputs
+        document.getElementById('promedio').value = promedio.toFixed(2);
+        document.getElementById('estatus').value = estatus;
+
+    });
 
 });
